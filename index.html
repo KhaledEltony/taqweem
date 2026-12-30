@@ -145,7 +145,7 @@
   <!-- ===== القبلة ===== -->
   <section id="view-qibla" class="view">
     <div class="card qibla-card">
-      <div class="lab">اتجاه القبلة من بغداد</div>
+      <div class="cardhead"><div class="lab">اتجاه القبلة من بغداد</div><span class="cstate" id="cstate">اتجاه ثابت</span></div>
       <div class="dial-wrap">
         <div class="dial" id="dial">
           <div class="dial-ticks" id="dialTicks"></div>
@@ -156,10 +156,11 @@
       </div>
       <div class="bearing" id="bearingText">—</div>
       <button type="button" class="primary-btn" id="compassBtn">تشغيل البوصلة</button>
-      <div class="status" id="compassStatus">البوصلة متوقفة — الاتجاه معروض من الشمال.</div>
+      <div class="status" id="compassStatus">البوصلة الحية متوقفة — الاتجاه ده من الشمال الحقيقي.</div>
       <div class="compass-read" id="compassRead" hidden>
         <div><span>اتجاه الجهاز</span><b id="crHeading">—</b></div>
         <div><span>القبلة من أعلى الشاشة</span><b id="crRel">—</b></div>
+        <div><span>دقة البوصلة</span><b id="crAcc">—</b></div>
       </div>
     </div>
 

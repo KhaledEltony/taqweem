@@ -199,10 +199,14 @@ main{max-width:560px; margin:0 auto; padding:16px 16px 8px}
 .status{font-size:12.5px; color:var(--grey2); margin-top:10px; min-height:20px; line-height:1.7}
 .status.ok{color:var(--green); font-weight:800}
 .status.warn{color:var(--red); font-weight:700}
-.compass-read{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px}
+.cardhead{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.cstate{font-size:10.5px; font-weight:800; border-radius:999px; padding:2px 9px; background:var(--soft); color:var(--grey2); border:1px solid var(--line)}
+.cstate.live{background:color-mix(in srgb, var(--green) 16%, transparent); color:var(--green); border-color:color-mix(in srgb, var(--green) 35%, var(--line))}
+.compass-read{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:12px}
+.compass-read b{font-size:17px}
 .compass-read > div{background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:8px 10px; display:flex; flex-direction:column; gap:1px}
 .compass-read span{font-size:11px; color:var(--grey2); font-weight:700}
-.compass-read b{font-size:20px; font-weight:800; letter-spacing:-.4px}
+.compass-read b{font-size:17px; font-weight:800; letter-spacing:-.4px}
 
 /* ---------- azkar ---------- */
 .azkar-list .zk{border-bottom:1px solid var(--line); padding:13px 0}

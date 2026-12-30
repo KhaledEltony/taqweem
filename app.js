@@ -656,31 +656,46 @@ function init() {
   const statusEl = $('compassStatus'), btnEl = $('compassBtn');
   const readEl = $('compassRead'), crHeading = $('crHeading'), crRel = $('crRel');
 
-  const COMPASS = { on: false, heading: null, last: null, accuracy: null, absolute: false, relative: false, handler: null, timer: null };
+  const crAcc = $('crAcc');
+  const stateEl = $('cstate');
+  const COMPASS = { on: false, heading: null, painted: null, last: null, accuracy: null, absolute: false, relative: false, handler: null, timer: null, lastPaint: 0 };
 
   function paintStatic() {
     dialEl.style.transform = 'none';
     kaaba.style.transform = `rotate(${bearing}deg)`;
     needle.style.transform = `rotate(${bearing}deg)`;
     readEl.hidden = true;
+    stateEl.textContent = 'اتجاه ثابت';
+    stateEl.className = 'cstate';
     COMPASS.heading = null;
+    COMPASS.painted = null;
     COMPASS.last = null;
   }
 
   function paintLive() {
     const h = COMPASS.heading;
+    const rel = ((bearing - h) % 360 + 360) % 360;
+    const now = Date.now();
+    const moved = COMPASS.painted == null || Math.abs(((h - COMPASS.painted + 540) % 360) - 180) >= 1;
+    if (!moved || (now - COMPASS.lastPaint < 60 && COMPASS.painted != null)) return;
+    COMPASS.painted = h;
+    COMPASS.lastPaint = now;
+
     dialEl.style.transform = `rotate(${-h}deg)`;
     kaaba.style.transform = `rotate(${bearing}deg)`;
     needle.style.transform = `rotate(${bearing}deg)`;
-    const rel = ((bearing - h) % 360 + 360) % 360;
     readEl.hidden = false;
+    stateEl.textContent = 'بوصلة حية';
+    stateEl.className = 'cstate live';
     crHeading.textContent = `${h.toFixed(0)}°`;
     crRel.textContent = `${rel.toFixed(0)}°`;
+    crAcc.textContent = (COMPASS.accuracy != null && COMPASS.accuracy >= 0) ? `±${Math.round(COMPASS.accuracy)}°` : 'غير معروفة';
+
     const near = rel <= 8 || rel >= 352;
     statusEl.className = 'status' + (near ? ' ok' : '');
     let msg = near ? 'أنت في اتجاه القبلة — كمّل على كده.' :
       `لف الموبايل ${rel < 180 ? 'يمين' : 'شمال'} بنحو ${Math.round(rel < 180 ? rel : 360 - rel)}°.`;
-    if (COMPASS.accuracy != null && COMPASS.accuracy > 20) msg += ' دقة البوصلة ضعيفة — حرّك الموبايل على شكل 8.';
+    if (COMPASS.accuracy != null && COMPASS.accuracy > 15) msg += ' الدقة ضعيفة — حرّك الموبايل على شكل 8 لمعايرة الحساس.';
     statusEl.textContent = msg;
   }
 
@@ -729,10 +744,10 @@ function init() {
   }
 
   btnEl.addEventListener('click', async () => {
-    if (COMPASS.on) { stopCompass('البوصلة متوقفة — الاتجاه معروض من الشمال.'); return; }
+    if (COMPASS.on) { stopCompass('البوصلة الحية متوقفة — الاتجاه الظاهر من الشمال الحقيقي.'); return; }
 
     if (typeof DeviceOrientationEvent === 'undefined') {
-      stopCompass('الموبايل أو المتصفح مش بيبعت قراءة بوصلة. الاتجاه من الشمال ' + bearingTxt + ' — وجّه أعلى الشاشة ناحية الشمال.', true);
+      stopCompass('البوصلة الحية مش متاحة على الموبايل ده — الاتجاه الظاهر ' + bearingTxt + ' من الشمال الحقيقي. وجّه أعلى الشاشة ناحية الشمال، ولو الحساس موجود حرّك الموبايل على شكل 8 وجرّب تاني.', true);
       return;
     }
 
@@ -761,15 +776,15 @@ function init() {
     COMPASS.on = true;
     btnEl.textContent = 'إيقاف البوصلة';
     statusEl.className = 'status';
-    statusEl.textContent = 'بنستنى قراءة البوصلة… لو الرقم مش ثابت حرّك الموبايل على شكل 8.';
+    statusEl.textContent = 'بنستنى قراءة حقيقية من بوصلة الموبايل…';
     COMPASS.timer = setTimeout(() => {
       if (!COMPASS.on || COMPASS.absolute) return;
       if (COMPASS.relative) {
-        stopCompass('جهازك بيبعت اتجاه نسبي بس (من غير بوصلة مغناطيسية)، فالسهم مش هيدور مع الشمال. الاتجاه الصحيح من الشمال ' + bearingTxt + ' — وجّه أعلى الشاشة ناحية الشمال.', true);
+        stopCompass('البوصلة الحية مش متاحة على الموبايل ده — الجهاز بيبعت اتجاه نسبي بس مش قراءة من الشمال. الاتجاه الظاهر ' + bearingTxt + ' من الشمال الحقيقي. حرّك الموبايل على شكل 8 وجرّب تاني، أو وجّه أعلى الشاشة ناحية الشمال.', true);
       } else {
-        stopCompass('جهازك مش بيبعت قراءة بوصلة. الاتجاه من الشمال ' + bearingTxt + ' — وجّه أعلى الشاشة ناحية الشمال.', true);
+        stopCompass('البوصلة الحية مش متاحة على الموبايل ده — مفيش قراءة من الشمال. الاتجاه الظاهر ' + bearingTxt + ' من الشمال الحقيقي، وجّه أعلى الشاشة ناحية الشمال.', true);
       }
-    }, 5000);
+    }, 4000);
   });
 
   paintStatic();
