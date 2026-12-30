@@ -31,6 +31,7 @@
   <!-- ===== اليوم ===== -->
   <section id="view-today" class="view">
     <div class="hero">
+      <div class="hero-top"><span id="heroWd">—</span><span class="hero-badge">بغداد</span></div>
       <div class="hero-hijri" id="heroHijri">—</div>
       <div class="hero-greg" id="heroGreg">—</div>
       <div class="hero-clock" id="heroClock">--:--</div>
@@ -119,7 +120,7 @@
   <section id="view-convert" class="view">
     <div class="card">
       <div class="lab">من ميلادي إلى هجري</div>
-      <input type="date" id="g2hDate" class="date-input">
+      <div class="three" id="g2hPicker"></div>
       <div class="result" id="g2hResult">—</div>
     </div>
 
@@ -135,9 +136,9 @@
 
     <div class="card">
       <div class="lab">حساب العمر</div>
-      <input type="date" id="ageDate" class="date-input">
+      <div class="three" id="agePicker"></div>
       <div class="result" id="ageResult">—</div>
-      <p class="hint">العمر الهجري محسوب بالسنة القمرية (أقصر من الميلادية بنحو 11 يومًا في السنة).</p>
+      <p class="hint">اختار يوم وشهر وسنة الميلاد. العمر الهجري محسوب بالسنة القمرية (أقصر من الميلادية بنحو 11 يومًا في السنة).</p>
     </div>
   </section>
 
@@ -154,15 +155,18 @@
         <div class="dial-n">N</div>
       </div>
       <div class="bearing" id="bearingText">—</div>
-      <div class="hint" style="margin:0 0 12px">الزاوية من الشمال الحقيقي. لو بوصلة جهازك مغناطيسية، الفرق في بغداد حوالي 5 درجات، فالبوصلة تبقى على نحو 195°.</div>
       <button type="button" class="primary-btn" id="compassBtn">تشغيل البوصلة</button>
-      <div class="status" id="compassStatus">البوصلة متوقفة.</div>
+      <div class="status" id="compassStatus">البوصلة متوقفة — الاتجاه معروض من الشمال.</div>
+      <div class="compass-read" id="compassRead" hidden>
+        <div><span>اتجاه الجهاز</span><b id="crHeading">—</b></div>
+        <div><span>القبلة من أعلى الشاشة</span><b id="crRel">—</b></div>
+      </div>
     </div>
 
     <div class="card">
       <div class="lab">لو البوصلة مش متاحة</div>
-      <p>وجّه الموبايل بحيث يكون أعلى الشاشة ناحية الشمال، والقبلة تبقى على الزاوية المكتوبة فوق (تقاس من الشمال وفي اتجاه عقارب الساعة).</p>
-      <p class="hint">البوصلة المغناطيسية في الموبايل تتأثر بالمعادن والأجهزة، فابعد عن الحديد والكهرباء وحرّك الجهاز على شكل رقم 8 لو الرقم مش ثابت.</p>
+      <p>وجّه الموبايل بحيث يكون أعلى الشاشة ناحية الشمال، والقبلة تبقى على <b id="bearingInline">—</b> من الشمال (الزاوية في اتجاه عقارب الساعة).</p>
+      <p class="hint">البوصلة المغناطيسية في الموبايل تتأثر بالمعادن والأجهزة. لو الرقم مش ثابت: ابعد عن الحديد والكهرباء، وحرّك الموبايل على شكل رقم 8 لمعايرة الحساس.</p>
     </div>
   </section>
 

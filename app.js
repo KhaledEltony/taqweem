@@ -388,8 +388,9 @@ function init() {
     const today = utcDate(p.y, p.m, p.d);
     const h = hijriOf(today);
 
+    $('heroWd').textContent = weekdayOf(today);
     $('heroHijri').textContent = `${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} هـ`;
-    $('heroGreg').textContent = `${weekdayOf(today)} ${gregLabel(today)}`;
+    $('heroGreg').textContent = gregLabel(today);
 
     const times = prayerTimesFor(p.y, p.m, p.d);
     const np = nextPrayer(now);
@@ -526,8 +527,8 @@ function init() {
     }
 
     const h = hijriOf(selDate);
-    $('dayTitle').textContent = `${weekdayOf(selDate)} ${gregLabel(selDate)}`;
-    $('daySub').textContent = `${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} هـ`;
+    $('dayTitle').textContent = gregLabel(selDate);
+    $('daySub').textContent = `${weekdayOf(selDate)} · ${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} هـ`;
     const times = prayerTimesFor(selDate.getUTCFullYear(), selDate.getUTCMonth() + 1, selDate.getUTCDate());
     const ul = $('dayTimes');
     ul.innerHTML = '';
@@ -542,36 +543,34 @@ function init() {
   }
 
   /* ---- التحويل ---- */
-  function renderConvert() {
-    const gEl = $('g2hDate');
-    if (!gEl.value) gEl.value = dayKey(baghdadToday());
-    const gd = gEl.value ? new Date(gEl.value + 'T00:00:00Z') : baghdadToday();
-    const h = hijriOf(gd);
-    $('g2hResult').innerHTML = `<b>${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} هـ</b><span class="small">${weekdayOf(gd)} ${gregLabel(gd)}</span>`;
-
-    const dSel = $('h2gDay'), mSel = $('h2gMonth'), ySel = $('h2gYear');
-    if (!dSel.options.length) {
-      for (let i = 1; i <= 30; i++) dSel.add(new Option(String(i), String(i)));
-      HIJRI_MONTHS.forEach((nm, i) => mSel.add(new Option(nm, String(i + 1))));
-      const hy = h.y;
-      for (let y = hy - 60; y <= hy + 10; y++) ySel.add(new Option(String(y), String(y)));
-      dSel.value = String(h.d); mSel.value = String(h.m); ySel.value = String(h.y);
-    }
-    updateH2G();
-
-    const ageEl = $('ageDate');
-    if (ageEl.value) renderAge(ageEl.value);
-    else $('ageResult').textContent = 'اختار تاريخ الميلاد.';
+  function makePicker(container, initial, onChange) {
+    const daySel = document.createElement('select');
+    const monSel = document.createElement('select');
+    const yearSel = document.createElement('select');
+    daySel.setAttribute('aria-label', 'اليوم');
+    monSel.setAttribute('aria-label', 'الشهر');
+    yearSel.setAttribute('aria-label', 'السنة');
+    for (let i = 1; i <= 31; i++) daySel.add(new Option(String(i), String(i)));
+    GREG_MONTHS.forEach((nm, i) => monSel.add(new Option(nm, String(i + 1))));
+    const nowY = baghdadToday().getUTCFullYear();
+    for (let y = nowY; y >= nowY - 100; y--) yearSel.add(new Option(String(y), String(y)));
+    container.append(daySel, monSel, yearSel);
+    const get = () => {
+      const y = +yearSel.value, m = +monSel.value;
+      let d = +daySel.value;
+      const dim = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      if (d > dim) d = dim;
+      return utcDate(y, m, d);
+    };
+    const set = date => {
+      yearSel.value = String(date.getUTCFullYear());
+      monSel.value = String(date.getUTCMonth() + 1);
+      daySel.value = String(date.getUTCDate());
+    };
+    set(initial);
+    [daySel, monSel, yearSel].forEach(s2 => s2.addEventListener('change', () => onChange(get())));
+    return { get, set };
   }
-
-  function updateH2G() {
-    const d = +$('h2gDay').value, m = +$('h2gMonth').value, y = +$('h2gYear').value;
-    const g = hijriToDate(y, m, d);
-    $('h2gResult').innerHTML = g
-      ? `<b>${weekdayOf(g)} ${gregLabel(g)}</b><span class="small">${d} ${HIJRI_MONTHS[m - 1]} ${y} هـ</span>`
-      : 'ما قدرتش أحوّل التاريخ ده.';
-  }
-  ['h2gDay', 'h2gMonth', 'h2gYear'].forEach(id => $(id).addEventListener('change', updateH2G));
 
   function diffYMD(from, to) {
     let y = to.getUTCFullYear() - from.getUTCFullYear();
@@ -586,8 +585,13 @@ function init() {
     return { y, m, d };
   }
 
-  function renderAge(val) {
-    const birth = new Date(val + 'T00:00:00Z');
+  function renderG2H(date) {
+    const h = hijriOf(date);
+    $('g2hResult').innerHTML = `<b>${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} هـ</b>` +
+      `<span class="small">${gregLabel(date)} · ${weekdayOf(date)}</span>`;
+  }
+
+  function renderAge(birth) {
     const today = baghdadToday();
     if (birth > today) { $('ageResult').textContent = 'التاريخ في المستقبل.'; return; }
     const g = diffYMD(birth, today);
@@ -606,12 +610,41 @@ function init() {
       `<b>${g.y} سنة و${g.m} شهر و${g.d} يوم</b><span class="small">بالميلادي — من ${gregLabel(birth)}</span>` +
       `<b style="display:block;margin-top:10px">${hy} سنة و${hm} شهر و${hd} يوم</b><span class="small">بالهجري — من ${hb.d} ${HIJRI_MONTHS[hb.m - 1]} ${hb.y} هـ</span>`;
   }
-  $('ageDate').addEventListener('change', e => { if (e.target.value) renderAge(e.target.value); });
-  $('g2hDate').addEventListener('change', renderConvert);
+
+  let g2hPicker = null, agePicker = null;
+
+  function renderConvert() {
+    if (!g2hPicker) g2hPicker = makePicker($('g2hPicker'), baghdadToday(), d => renderG2H(d));
+    if (!agePicker) agePicker = makePicker($('agePicker'), utcDate(1990, 1, 1), d => renderAge(d));
+
+    const gd = g2hPicker.get();
+    const h = hijriOf(gd);
+    const dSel = $('h2gDay'), mSel = $('h2gMonth'), ySel = $('h2gYear');
+    if (!dSel.options.length) {
+      for (let i = 1; i <= 30; i++) dSel.add(new Option(String(i), String(i)));
+      HIJRI_MONTHS.forEach((nm, i) => mSel.add(new Option(nm, String(i + 1))));
+      for (let y = h.y - 60; y <= h.y + 10; y++) ySel.add(new Option(String(y), String(y)));
+      dSel.value = String(h.d); mSel.value = String(h.m); ySel.value = String(h.y);
+    }
+    renderG2H(gd);
+    updateH2G();
+    renderAge(agePicker.get());
+  }
+
+  function updateH2G() {
+    const d = +$('h2gDay').value, m = +$('h2gMonth').value, y = +$('h2gYear').value;
+    const g = hijriToDate(y, m, d);
+    $('h2gResult').innerHTML = g
+      ? `<b>${gregLabel(g)}</b><span class="small">${d} ${HIJRI_MONTHS[m - 1]} ${y} هـ · ${weekdayOf(g)}</span>`
+      : 'ما قدرتش أحوّل التاريخ ده.';
+  }
+  ['h2gDay', 'h2gMonth', 'h2gYear'].forEach(id => $(id).addEventListener('change', updateH2G));
 
   /* ---- القبلة ---- */
   const bearing = qiblaBearing(CITY.lat, CITY.lng);
-  $('bearingText').textContent = `${bearing.toFixed(1)}° من الشمال (في اتجاه عقارب الساعة)`;
+  const bearingTxt = `${bearing.toFixed(1)}°`;
+  $('bearingText').textContent = `${bearingTxt} من الشمال`;
+  if ($('bearingInline')) $('bearingInline').textContent = bearingTxt;
   const ticks = $('dialTicks');
   for (let i = 0; i < 72; i++) {
     const el = document.createElement('i');
@@ -619,72 +652,126 @@ function init() {
     if (i % 6 === 0) el.classList.add('major');
     ticks.appendChild(el);
   }
-  const kaaba = $('kaaba');
-  const needle = $('needle');
-  function setDial(heading) {
-    const dial = $('dial');
-    if (heading == null) {
-      dial.style.transform = 'none';
-      kaaba.style.transform = `rotate(${bearing}deg)`;
-      needle.style.transform = `rotate(${bearing}deg)`;
-    } else {
-      dial.style.transform = `rotate(${-heading}deg)`;
-      kaaba.style.transform = `rotate(${bearing}deg)`;
-      needle.style.transform = `rotate(${bearing}deg)`;
+  const dialEl = $('dial'), kaaba = $('kaaba'), needle = $('needle');
+  const statusEl = $('compassStatus'), btnEl = $('compassBtn');
+  const readEl = $('compassRead'), crHeading = $('crHeading'), crRel = $('crRel');
+
+  const COMPASS = { on: false, heading: null, last: null, accuracy: null, absolute: false, relative: false, handler: null, timer: null };
+
+  function paintStatic() {
+    dialEl.style.transform = 'none';
+    kaaba.style.transform = `rotate(${bearing}deg)`;
+    needle.style.transform = `rotate(${bearing}deg)`;
+    readEl.hidden = true;
+    COMPASS.heading = null;
+    COMPASS.last = null;
+  }
+
+  function paintLive() {
+    const h = COMPASS.heading;
+    dialEl.style.transform = `rotate(${-h}deg)`;
+    kaaba.style.transform = `rotate(${bearing}deg)`;
+    needle.style.transform = `rotate(${bearing}deg)`;
+    const rel = ((bearing - h) % 360 + 360) % 360;
+    readEl.hidden = false;
+    crHeading.textContent = `${h.toFixed(0)}°`;
+    crRel.textContent = `${rel.toFixed(0)}°`;
+    const near = rel <= 8 || rel >= 352;
+    statusEl.className = 'status' + (near ? ' ok' : '');
+    let msg = near ? 'أنت في اتجاه القبلة — كمّل على كده.' :
+      `لف الموبايل ${rel < 180 ? 'يمين' : 'شمال'} بنحو ${Math.round(rel < 180 ? rel : 360 - rel)}°.`;
+    if (COMPASS.accuracy != null && COMPASS.accuracy > 20) msg += ' دقة البوصلة ضعيفة — حرّك الموبايل على شكل 8.';
+    statusEl.textContent = msg;
+  }
+
+  function smoothHeading(h) {
+    if (COMPASS.last == null) { COMPASS.last = h; return h; }
+    const d = ((h - COMPASS.last + 540) % 360) - 180;
+    COMPASS.last = (COMPASS.last + d * 0.25 + 360) % 360;
+    return COMPASS.last;
+  }
+
+  function onOrient(ev) {
+    let h = null, abs = false;
+    if (typeof ev.webkitCompassHeading === 'number' && isFinite(ev.webkitCompassHeading) && ev.webkitCompassHeading >= 0) {
+      h = ev.webkitCompassHeading;
+      abs = true;
+      if (typeof ev.webkitCompassAccuracy === 'number' && ev.webkitCompassAccuracy >= 0) COMPASS.accuracy = ev.webkitCompassAccuracy;
+    } else if (ev.absolute === true && typeof ev.alpha === 'number' && ev.alpha !== null) {
+      h = (360 - ev.alpha) % 360;
+      abs = true;
+    }
+    if (!abs) {
+      if (typeof ev.alpha === 'number') COMPASS.relative = true;
+      return;
+    }
+    COMPASS.absolute = true;
+    COMPASS.heading = smoothHeading(h);
+    paintLive();
+  }
+
+  function stopCompass(msg, warn) {
+    if (COMPASS.handler) {
+      window.removeEventListener('deviceorientationabsolute', COMPASS.handler, true);
+      window.removeEventListener('deviceorientation', COMPASS.handler, true);
+    }
+    clearTimeout(COMPASS.timer);
+    COMPASS.on = false;
+    COMPASS.handler = null;
+    btnEl.textContent = 'تشغيل البوصلة';
+    btnEl.disabled = false;
+    paintStatic();
+    if (msg) {
+      statusEl.className = 'status' + (warn ? ' warn' : '');
+      statusEl.textContent = msg;
     }
   }
-  setDial(null);
 
-  let compassOn = false, compassHandler = null;
-  $('compassBtn').addEventListener('click', async () => {
-    const status = $('compassStatus');
-    if (compassOn) {
-      window.removeEventListener('deviceorientationabsolute', compassHandler, true);
-      window.removeEventListener('deviceorientation', compassHandler, true);
-      compassOn = false;
-      $('compassBtn').textContent = 'تشغيل البوصلة';
-      status.textContent = 'البوصلة متوقفة.';
-      setDial(null);
-      return;
-    }
+  btnEl.addEventListener('click', async () => {
+    if (COMPASS.on) { stopCompass('البوصلة متوقفة — الاتجاه معروض من الشمال.'); return; }
+
     if (typeof DeviceOrientationEvent === 'undefined') {
-      status.textContent = 'الجهاز أو المتصفح مش بيدعم البوصلة. استعمل الزاوية المكتوبة فوق مع توجيه أعلى الشاشة ناحية الشمال.';
+      stopCompass('الموبايل أو المتصفح مش بيبعت قراءة بوصلة. الاتجاه من الشمال ' + bearingTxt + ' — وجّه أعلى الشاشة ناحية الشمال.', true);
       return;
     }
+
+    btnEl.disabled = true;
+    statusEl.className = 'status';
+    statusEl.textContent = 'بنجهّز حساسات الموبايل…';
     try {
       if (typeof DeviceOrientationEvent.requestPermission === 'function') {
         const res = await DeviceOrientationEvent.requestPermission();
         if (res !== 'granted') {
-          status.textContent = 'ما تم السماح باستخدام البوصلة. تقدر تسمح بها من إعدادات المتصفح.';
+          stopCompass('ما تم السماح باستخدام البوصلة. تقدر تسمح بها من إعدادات المتصفح، أو تستعمل الزاوية من الشمال (' + bearingTxt + ').', true);
           return;
         }
       }
     } catch (e) {
-      status.textContent = 'المتصفح رفض طلب البوصلة. استعمل الزاوية المكتوبة فوق.';
+      stopCompass('المتصفح رفض طلب البوصلة. استعمل الزاوية من الشمال (' + bearingTxt + ').', true);
       return;
     }
 
-    let got = false;
-    compassHandler = ev => {
-      let heading = null;
-      if (typeof ev.webkitCompassHeading === 'number') heading = ev.webkitCompassHeading;
-      else if (ev.absolute && typeof ev.alpha === 'number') heading = (360 - ev.alpha) % 360;
-      else if (typeof ev.alpha === 'number') heading = (360 - ev.alpha) % 360;
-      if (heading == null || isNaN(heading)) return;
-      got = true;
-      setDial(heading);
-      const rel = (bearing - heading + 360) % 360;
-      status.textContent = `اتجاه الجهاز ${heading.toFixed(0)}° — القبلة على ${rel.toFixed(0)}° من أعلى الشاشة (${rel < 15 || rel > 345 ? 'أنت في الاتجاه' : 'لف الجهاز'}).`;
-    };
-    window.addEventListener('deviceorientationabsolute', compassHandler, true);
-    window.addEventListener('deviceorientation', compassHandler, true);
-    compassOn = true;
-    $('compassBtn').textContent = 'إيقاف البوصلة';
-    status.textContent = 'بنقرأ البوصلة… حرّك الجهاز على شكل رقم 8 لو الرقم مش ثابت.';
-    setTimeout(() => {
-      if (compassOn && !got) status.textContent = 'الجهاز مش بيبعت قراءة بوصلة (ممكن يكون مش مدعوم أو محتاج إذن). استعمل الزاوية المكتوبة فوق.';
-    }, 4000);
+    btnEl.disabled = false;
+    COMPASS.absolute = false;
+    COMPASS.relative = false;
+    COMPASS.handler = onOrient;
+    window.addEventListener('deviceorientationabsolute', COMPASS.handler, true);
+    window.addEventListener('deviceorientation', COMPASS.handler, true);
+    COMPASS.on = true;
+    btnEl.textContent = 'إيقاف البوصلة';
+    statusEl.className = 'status';
+    statusEl.textContent = 'بنستنى قراءة البوصلة… لو الرقم مش ثابت حرّك الموبايل على شكل 8.';
+    COMPASS.timer = setTimeout(() => {
+      if (!COMPASS.on || COMPASS.absolute) return;
+      if (COMPASS.relative) {
+        stopCompass('جهازك بيبعت اتجاه نسبي بس (من غير بوصلة مغناطيسية)، فالسهم مش هيدور مع الشمال. الاتجاه الصحيح من الشمال ' + bearingTxt + ' — وجّه أعلى الشاشة ناحية الشمال.', true);
+      } else {
+        stopCompass('جهازك مش بيبعت قراءة بوصلة. الاتجاه من الشمال ' + bearingTxt + ' — وجّه أعلى الشاشة ناحية الشمال.', true);
+      }
+    }, 5000);
   });
+
+  paintStatic();
 
   /* ---- الأذكار ---- */
   let azkarData = null, azkarMode = 'morning';
