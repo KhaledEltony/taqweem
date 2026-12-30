@@ -41,12 +41,12 @@ self.addEventListener('fetch', event => {
 
   event.respondWith(
     caches.match(req).then(hit => {
-      if (hit) return hit;
-      return fetch(req).then(res => {
+      const fresh = fetch(req).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy)).catch(() => { });
         return res;
       }).catch(() => hit);
+      return hit || fresh;
     })
   );
 });

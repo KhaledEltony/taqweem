@@ -291,6 +291,10 @@ function init() {
   };
 
   /* ---- المظهر ---- */
+  try {
+    const qTheme = new URLSearchParams(location.search).get('theme');
+    if (qTheme === 'dark' || qTheme === 'light') store.set('theme', qTheme);
+  } catch (e) { }
   const themeBtn = $('themeBtn');
   function applyTheme() {
     const t = store.get('theme', 'auto');
@@ -410,7 +414,7 @@ function init() {
     if (occ) {
       $('occName').textContent = occ.name;
       $('occDays').textContent = occ.diff === 0 ? 'اليوم' :
-        (occ.diff === 1 ? 'بكرة' : `بعد ${arUnit(occ.diff, 'يوم', 'يومين', 'أيام', 'يوم')}`);
+        (occ.diff === 1 ? 'بكرة' : `بعد ${arUnit(occ.diff, 'يوم', 'يومين', 'أيام', 'يومًا')}`);
       $('occDate').textContent = `${occ.d} ${HIJRI_MONTHS[occ.m - 1]} ${occ.hy} هـ — ${gregLabel(occ.date)}`;
     }
   }
