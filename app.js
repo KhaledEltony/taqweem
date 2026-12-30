@@ -687,7 +687,8 @@ function init() {
   function smoothHeading(h) {
     if (COMPASS.last == null) { COMPASS.last = h; return h; }
     const d = ((h - COMPASS.last + 540) % 360) - 180;
-    COMPASS.last = (COMPASS.last + d * 0.25 + 360) % 360;
+    if (Math.abs(d) > 45) { COMPASS.last = h; return h; }
+    COMPASS.last = (COMPASS.last + d * 0.32 + 360) % 360;
     return COMPASS.last;
   }
 
