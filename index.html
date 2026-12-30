@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تقويم — التقويم الهجري ومواقيت الصلاة</title>
+<meta name="description" content="تقويم هجري وميلادي، مواقيت الصلاة لبغداد بطريقة ديوان الوقف السني، اتجاه القبلة، وأذكار الصباح والمساء. يعمل بدون إنترنت.">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تقويم">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">تقويم</div>
+  <div class="head-right">
+    <span id="clockMini" class="clock-mini"></span>
+    <button id="themeBtn" class="icon-btn" type="button" aria-label="تبديل المظهر">◐</button>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- ===== اليوم ===== -->
+  <section id="view-today" class="view">
+    <div class="hero">
+      <div class="hero-hijri" id="heroHijri">—</div>
+      <div class="hero-greg" id="heroGreg">—</div>
+      <div class="hero-clock" id="heroClock">--:--</div>
+      <div class="hero-tz">بتوقيت بغداد</div>
+    </div>
+
+    <div class="card next-card">
+      <div class="lab">الصلاة القادمة</div>
+      <div class="next-row">
+        <span class="next-name" id="nextName">—</span>
+        <span class="next-time" id="nextTime">—</span>
+      </div>
+      <div class="countdown" id="countdown">—</div>
+    </div>
+
+    <div class="card">
+      <div class="lab">مواقيت الصلاة — بغداد</div>
+      <ul class="times" id="timesList"></ul>
+      <div class="src">طريقة ديوان الوقف السني العراقي: الفجر 18° والعشاء 17° تحت الأفق، مع دقائق احتياط الظهر +5 والعصر +3 والمغرب +4 والشروق −1. الحساب على جهازك.</div>
+    </div>
+
+    <div class="card">
+      <div class="lab">أقرب مناسبة هجرية</div>
+      <div class="next-row">
+        <span class="next-name" id="occName">—</span>
+        <span class="next-time" id="occDays">—</span>
+      </div>
+      <div class="sub" id="occDate">—</div>
+    </div>
+
+    <div class="card note-card">
+      <div class="lab">التنبيه قبل الأذان</div>
+      <p>التنبيه يعمل والتطبيق مفتوح فقط. الصفحة ثابتة على GitHub Pages، وما بتبعتش إشعارات في الخلفية من غير سيرفر، فما تعتمدش عليها للتنبيه وأنت خارج التطبيق.</p>
+      <label class="field-row">
+        <span>نبّهني قبل الأذان</span>
+        <select id="preAlert">
+          <option value="0">بدون تنبيه</option>
+          <option value="5">5 دقائق</option>
+          <option value="10" selected>10 دقائق</option>
+          <option value="15">15 دقيقة</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="lab">إعدادات</div>
+      <label class="field-row">
+        <span>تعديل التاريخ الهجري</span>
+        <select id="hijriAdjust">
+          <option value="-2">−2 يوم</option>
+          <option value="-1">−1 يوم</option>
+          <option value="0" selected>بدون تعديل</option>
+          <option value="1">+1 يوم</option>
+          <option value="2">+2 يوم</option>
+        </select>
+      </label>
+      <p class="hint">التاريخ الهجري محسوب على تقويم أم القرى. لو أعلن العراق دخول الشهر بيوم مختلف، حرّك الفرق من هنا.</p>
+    </div>
+  </section>
+
+  <!-- ===== التقويم ===== -->
+  <section id="view-cal" class="view">
+    <div class="seg" id="calMode">
+      <button type="button" data-mode="hijri" class="on">شهر هجري</button>
+      <button type="button" data-mode="greg">شهر ميلادي</button>
+    </div>
+
+    <div class="cal-head">
+      <button type="button" class="icon-btn" id="calPrev" aria-label="الشهر السابق">›</button>
+      <div class="cal-title" id="calTitle">—</div>
+      <button type="button" class="icon-btn" id="calNext" aria-label="الشهر التالي">‹</button>
+    </div>
+    <button type="button" class="today-btn" id="calToday">اليوم</button>
+
+    <div class="cal-grid" id="calGrid"></div>
+
+    <div class="card" id="dayCard">
+      <div class="lab">اليوم المحدد</div>
+      <div class="day-title" id="dayTitle">—</div>
+      <ul class="times compact" id="dayTimes"></ul>
+    </div>
+  </section>
+
+  <!-- ===== تحويل ===== -->
+  <section id="view-convert" class="view">
+    <div class="card">
+      <div class="lab">من ميلادي إلى هجري</div>
+      <input type="date" id="g2hDate" class="date-input">
+      <div class="result" id="g2hResult">—</div>
+    </div>
+
+    <div class="card">
+      <div class="lab">من هجري إلى ميلادي</div>
+      <div class="three">
+        <select id="h2gDay" aria-label="اليوم"></select>
+        <select id="h2gMonth" aria-label="الشهر"></select>
+        <select id="h2gYear" aria-label="السنة"></select>
+      </div>
+      <div class="result" id="h2gResult">—</div>
+    </div>
+
+    <div class="card">
+      <div class="lab">حساب العمر</div>
+      <input type="date" id="ageDate" class="date-input">
+      <div class="result" id="ageResult">—</div>
+      <p class="hint">العمر الهجري محسوب بالسنة القمرية (أقصر من الميلادية بنحو 11 يومًا في السنة).</p>
+    </div>
+  </section>
+
+  <!-- ===== القبلة ===== -->
+  <section id="view-qibla" class="view">
+    <div class="card qibla-card">
+      <div class="lab">اتجاه القبلة من بغداد</div>
+      <div class="dial-wrap">
+        <div class="dial" id="dial">
+          <div class="dial-ticks" id="dialTicks"></div>
+          <div class="kaaba" id="kaaba">🕋</div>
+          <div class="needle" id="needle"></div>
+        </div>
+        <div class="dial-n">N</div>
+      </div>
+      <div class="bearing" id="bearingText">—</div>
+      <button type="button" class="primary-btn" id="compassBtn">تشغيل البوصلة</button>
+      <div class="status" id="compassStatus">البوصلة متوقفة.</div>
+    </div>
+
+    <div class="card">
+      <div class="lab">لو البوصلة مش متاحة</div>
+      <p>وجّه الموبايل بحيث يكون أعلى الشاشة ناحية الشمال، والقبلة تبقى على الزاوية المكتوبة فوق (تقاس من الشمال وفي اتجاه عقارب الساعة).</p>
+      <p class="hint">البوصلة المغناطيسية في الموبايل تتأثر بالمعادن والأجهزة، فابعد عن الحديد والكهرباء وحرّك الجهاز على شكل رقم 8 لو الرقم مش ثابت.</p>
+    </div>
+  </section>
+
+  <!-- ===== أذكار ===== -->
+  <section id="view-azkar" class="view">
+    <div class="seg" id="azkarMode">
+      <button type="button" data-mode="morning" class="on">أذكار الصباح</button>
+      <button type="button" data-mode="evening">أذكار المساء</button>
+    </div>
+    <div class="azkar-list" id="azkarList"></div>
+    <div class="src">المصدر: حصن المسلم (hisnmuslim.com)</div>
+  </section>
+
+</main>
+
+<nav class="tabbar" id="tabbar">
+  <button type="button" data-view="today" class="on">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    <span>اليوم</span>
+  </button>
+  <button type="button" data-view="cal">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    <span>التقويم</span>
+  </button>
+  <button type="button" data-view="convert">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>تحويل</span>
+  </button>
+  <button type="button" data-view="qibla">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M15.5 8.5l-2 5-5 2 2-5z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>
+    <span>القبلة</span>
+  </button>
+  <button type="button" data-view="azkar">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h9a3 3 0 013 3v12H9a3 3 0 01-3-3z" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round"/><path d="M9 8.5h6M9 12h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span>أذكار</span>
+  </button>
+</nav>
+
+<script src="./app.js"></script>
+</body>
+</html>
