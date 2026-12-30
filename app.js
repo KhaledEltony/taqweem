@@ -522,7 +522,8 @@ function init() {
     }
 
     const h = hijriOf(selDate);
-    $('dayTitle').textContent = `${weekdayOf(selDate)} ${gregLabel(selDate)} — ${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} هـ`;
+    $('dayTitle').textContent = `${weekdayOf(selDate)} ${gregLabel(selDate)}`;
+    $('daySub').textContent = `${h.d} ${HIJRI_MONTHS[h.m - 1]} ${h.y} هـ`;
     const times = prayerTimesFor(selDate.getUTCFullYear(), selDate.getUTCMonth() + 1, selDate.getUTCDate());
     const ul = $('dayTimes');
     ul.innerHTML = '';

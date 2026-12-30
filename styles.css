@@ -142,6 +142,7 @@ main{max-width:560px; margin:0 auto; padding:16px 16px 8px}
 .cal-grid .cell.fri .d1{color:var(--red)}
 .cal-grid .cell.sel.fri .d1{color:#fff}
 .day-title{font-size:17px; font-weight:800; margin-top:2px; letter-spacing:-.2px}
+.day-sub{font-size:13px; color:var(--grey2); font-weight:700; margin-top:1px}
 
 /* ---------- convert ---------- */
 .date-input{
@@ -166,17 +167,24 @@ main{max-width:560px; margin:0 auto; padding:16px 16px 8px}
   transition:transform .12s linear;
 }
 .dial-ticks{position:absolute; inset:0}
-.dial-ticks i{position:absolute; left:50%; top:6px; width:2px; height:8px; background:var(--line); transform-origin:50% calc(50vw * 0.36); border-radius:2px}
-.dial-ticks i.major{height:13px; width:2.5px; background:var(--grey)}
-.kaaba{
-  position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px;
-  display:grid; place-items:center; font-size:19px; transition:transform .12s linear;
-  transform-origin:50% 50%;
+.dial-ticks i{position:absolute; inset:0; display:block}
+.dial-ticks i::before{
+  content:""; position:absolute; left:50%; top:7px; width:2px; height:8px;
+  margin-left:-1px; background:var(--line); border-radius:2px;
 }
-.needle{
-  position:absolute; left:50%; top:50%; width:3px; height:38%; margin-left:-1.5px;
-  background:linear-gradient(to top, transparent, var(--blue)); border-radius:3px;
-  transform-origin:50% 100%; transform:translateY(-100%) rotate(0deg);
+.dial-ticks i.major::before{height:12px; width:2.5px; margin-left:-1.25px; background:var(--grey)}
+.kaaba{position:absolute; inset:0; transform-origin:50% 50%; transition:transform .12s linear}
+.kaaba span{
+  position:absolute; left:50%; top:9px; transform:translateX(-50%);
+  width:22px; height:22px; border-radius:5px; background:#151515;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);
+}
+.kaaba span::after{content:""; position:absolute; left:0; right:0; top:6px; height:4px; background:#d4af37; opacity:.9}
+.needle{position:absolute; inset:0; transform-origin:50% 50%; transition:transform .12s linear}
+.needle::before{
+  content:""; position:absolute; left:50%; bottom:50%; width:3px; height:38%;
+  margin-left:-1.5px; border-radius:3px;
+  background:linear-gradient(to top, transparent, var(--blue));
 }
 .dial-n{position:absolute; top:-6px; left:50%; transform:translateX(-50%); font-size:11px; font-weight:800; color:var(--red)}
 .bearing{font-size:16px; font-weight:800; margin:6px 0 12px}
@@ -193,7 +201,7 @@ main{max-width:560px; margin:0 auto; padding:16px 16px 8px}
 .azkar-list .zk:last-child{border-bottom:0}
 .azkar-list .zk p{margin:0; font-size:15.5px; line-height:2; font-weight:500}
 .azkar-list .zk .cnt{
-  display:inline-flex; align-items:center; gap:6px; margin-top:9px;
+  display:inline-flex; align-items:center; gap:6px; margin-top:9px; direction:ltr; unicode-bidi:isolate;
   border:1px solid var(--line); background:var(--soft); color:var(--blue);
   font-family:inherit; font-size:12.5px; font-weight:800; border-radius:999px; padding:5px 14px; cursor:pointer;
 }

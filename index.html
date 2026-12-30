@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>تقويم — التقويم الهجري ومواقيت الصلاة</title>
 <meta name="description" content="تقويم هجري وميلادي، مواقيت الصلاة لبغداد بطريقة ديوان الوقف السني، اتجاه القبلة، وأذكار الصباح والمساء. يعمل بدون إنترنت.">
@@ -109,6 +110,7 @@
     <div class="card" id="dayCard">
       <div class="lab">اليوم المحدد</div>
       <div class="day-title" id="dayTitle">—</div>
+      <div class="day-sub" id="daySub">—</div>
       <ul class="times compact" id="dayTimes"></ul>
     </div>
   </section>
@@ -146,7 +148,7 @@
       <div class="dial-wrap">
         <div class="dial" id="dial">
           <div class="dial-ticks" id="dialTicks"></div>
-          <div class="kaaba" id="kaaba">🕋</div>
+          <div class="kaaba" id="kaaba"><span></span></div>
           <div class="needle" id="needle"></div>
         </div>
         <div class="dial-n">N</div>
@@ -177,7 +179,7 @@
 
 <nav class="tabbar" id="tabbar">
   <button type="button" data-view="today" class="on">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     <span>اليوم</span>
   </button>
   <button type="button" data-view="cal">
