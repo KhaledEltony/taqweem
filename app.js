@@ -674,7 +674,7 @@ function init() {
 
   function paintLive() {
     const h = COMPASS.heading;
-    const rel = ((bearing - h) % 360 + 360) % 360;
+    const rel = Math.round((bearing - h + 360) % 360) % 360;
     const now = Date.now();
     const moved = COMPASS.painted == null || Math.abs(((h - COMPASS.painted + 540) % 360) - 180) >= 1;
     if (!moved || (now - COMPASS.lastPaint < 60 && COMPASS.painted != null)) return;
